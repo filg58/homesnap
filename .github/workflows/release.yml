@@ -30,6 +30,13 @@ jobs:
         if: github.event_name == 'pull_request'
         run: ./gradlew assembleDebug
 
+      - name: Upload debug APK
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: homesnap-debug
+          path: app/build/outputs/apk/debug/*.apk
+
       - name: Build signed release
         if: github.event_name == 'push'
         env:
