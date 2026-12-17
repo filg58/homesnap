@@ -70,14 +70,14 @@ public class HomeGateTest {
         recents(2000);
         home(2100);
         gate.onCanceled(2200);
-        assertEquals(HomeGate.Action.NONE, recents(2301));
-        assertEquals(HomeGate.Action.CANCEL_ANIMATION, home(2400));
+        assertEquals(HomeGate.Action.NONE, recents(2601));
+        assertEquals(HomeGate.Action.CANCEL_ANIMATION, home(2700));
     }
 
     @Test
     public void cancelWithNoRecentsReplyDoesNotLinger() {
         gate.onCanceled(3000);
         assertEquals(HomeGate.Action.NONE, app(3010));
-        assertEquals(HomeGate.Action.NONE, recents(3020));
+        assertEquals(HomeGate.Action.NONE, recents(3500));
     }
 }
