@@ -38,8 +38,7 @@ public final class HelperService extends Binder {
     // Quick switch brings home up for 12-31 ms before the target app, so this leaves a margin.
     private static final long CANCEL_DELAY_MS = 60;
     // Covers a gesture that had no recents transition to cancel, so no restore follows.
-    // Must not precede the restore window in HomeGate, or the fallback can fire before RECENTS -> HOME.
-    private static final long CLEAR_TRANSLUCENT_AFTER_MS = 550;
+    private static final long CLEAR_TRANSLUCENT_AFTER_MS = 100;
 
     private final HomeGate gate = new HomeGate();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -97,16 +96,11 @@ public final class HelperService extends Binder {
         HomeGate.Action action = HomeGate.Action.NONE;
         try {
             int activityType = topActivityTypeField.getInt(info);
-            long now = SystemClock.uptimeMillis();
-            boolean restorePending = gate.isRestorePending(now);
-            action = gate.onMovedToFront(activityType, now);
+            action = gate.onMovedToFront(activityType, SystemClock.uptimeMillis());
             Log.i(TAG, "front task=" + info.taskId + " type=" + activityType + " -> " + action);
 
             // Quick switch brings home up for a moment before the target app, so a later task wins.
-            // While a restore is pending, an intermediate task (e.g. Chrome) must not drop the cancel.
-            if (!restorePending) {
-                handler.removeCallbacks(cancelAnimation);
-            }
+            handler.removeCallbacks(cancelAnimation);
 
             if (activityType == HomeGate.ACTIVITY_TYPE_RECENTS) {
                 recentsToken = tokenField.get(info);
